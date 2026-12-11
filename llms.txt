@@ -1,0 +1,53 @@
+# Liquid Glass UI
+
+> A React 19 + Tailwind CSS v4 component kit whose glass is drawn in WebGL2. 22 components, one verb each, installed as real source files.
+
+- Full agent reference: [llms-full.txt](llms-full.txt)
+- Interactive showcase: [liquid-glass.html](liquid-glass.html)
+- Raw catalog: embedded as `#liquid-glass-agent-catalog`; Markdown is embedded as `#liquid-glass-agent-reference`.
+- Code map: every kit file's what/why is embedded as `#liquid-glass-code-map` in the page.
+
+## Hard rules for agents
+
+1. Install, never re-implement. Use the installed components or the shadcn command; do not write another shader or port the engine.
+2. Do not edit `src/components/liquid-glass/`. Customize only through documented props, `className` and `--glass-tint`.
+3. Copy how the component is called. Keep the imports; demo copy and links are placeholders.
+4. React 19, Tailwind CSS v4 and an `@/` alias to `src`. Keep the exact UI SDK versions the install adds.
+
+## How to customize
+
+- Props are the supported API.
+- `className` handles layout, width, position and tinted color (`bg-*`, `text-*`, `border-*`).
+- Colored glass: `material="tinted"` plus `bg-*` and a readable `text-*`.
+- Clear glass: `tint={0..1}` for coverage, or `--glass-tint` for its tint color.
+- Never set glass heights, pane padding, corners or animations; use the component's size and layout.
+- Do not add fallbacks, dark-mode branches or reduced-motion guards.
+
+## Components by verb
+
+| Verb | Component | Import |
+| --- | --- | --- |
+| Press | GlassButton | `@/components/liquid-glass` |
+| Merge | GlassActionButton | `@/components/liquid-glass` |
+| Drag | GlassSlideToConfirm | `@/components/liquid-glass` |
+| Share | GlassButtonGroup | `@/components/liquid-glass` |
+| Travel | GlassTabs | `@/components/liquid-glass` |
+| Stretch | GlassSelect | `@/components/liquid-glass/glass-select` |
+| Open | GlassDropdownMenu | `@/components/liquid-glass/glass-dropdown-menu` |
+| Unfold | GlassPopover | `@/components/liquid-glass/glass-popover` |
+| Grow | GlassMenu | `@/components/liquid-glass/glass-menu` |
+| Find | GlassSearch | `@/components/liquid-glass/glass-search` |
+| Type | GlassInput | `@/components/liquid-glass/glass-input` |
+| Slide | RangeSlider | `@/components/liquid-glass/controls/RangeSlider` |
+| Flip | Switch | `@/components/liquid-glass/controls/Switch` |
+| Tick | Checkbox | `@/components/liquid-glass/controls/Checkbox` |
+| Spin | GlassDateReel | `@/components/liquid-glass/glass-date-reel` |
+| Hold | GlassCard | `@/components/liquid-glass` |
+| Flow | GlassBadge | `@/components/liquid-glass` |
+| Rise | GlassDialog | `@/components/liquid-glass/glass-dialog` |
+| Expand | GlassAccordion | `@/components/liquid-glass/glass-accordion` |
+| Arrive | GlassToaster | `@/components/liquid-glass/glass-toast` |
+| Travel | GlassLens | `@/components/liquid-glass` |
+| Turn | sweepPage | `@/components/liquid-glass/glass-sweep` |
+
+Read `llms-full.txt` for props, usage, accessibility and per-component guidance.
