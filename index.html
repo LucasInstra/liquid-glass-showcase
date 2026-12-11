@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Interactive Liquid Glass UI showcase and agent reference: 22 WebGL2 React components with usage, props, imports, accessibility and customization rules."
+    />
+    <meta name="theme-color" content="#05060c" />
+    <link rel="alternate" type="text/markdown" href="llms.txt" title="Liquid Glass agent reference" />
+    <link rel="alternate" type="text/markdown" href="llms-full.txt" title="Liquid Glass full agent reference" />
+    <title>Liquid Glass · Component reference</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <main
+        style="
+          max-width: 760px;
+          margin: 0 auto;
+          padding: 32px 20px;
+          color: #f5f6fa;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          line-height: 1.6;
+        "
+      >
+        <h1 style="font-size: 28px; margin: 0 0 8px">Liquid Glass UI</h1>
+        <p style="color: #b9bfd0; margin: 0 0 20px">
+          An interactive showcase of 22 React 19 + Tailwind CSS v4 glass components drawn in WebGL2.
+          Open it with JavaScript for the live demos. This page is also an agent reference: every
+          component has a verb, an exact import, props, accessibility notes and customization rules.
+        </p>
+        <h2 style="font-size: 18px; margin: 0 0 8px">Rules for agents</h2>
+        <ol style="color: #b9bfd0; margin: 0 0 20px; padding-left: 20px">
+          <li>Install the kit; never re-implement the shader or engine.</li>
+          <li>Never edit files under <code>src/components/liquid-glass/</code>.</li>
+          <li>Customize with documented props, <code>className</code> and <code>--glass-tint</code>.</li>
+          <li>Import index components from <code>@/components/liquid-glass</code>; others from their own file.</li>
+          <li>React 19, Tailwind CSS v4 and an <code>@/</code> alias to <code>src</code>.</li>
+        </ol>
+        <h2 style="font-size: 18px; margin: 0 0 8px">Components by verb</h2>
+        <ul style="color: #b9bfd0; margin: 0; padding-left: 20px">
+          <li>Press: GlassButton</li>
+          <li>Merge: GlassActionButton</li>
+          <li>Drag: GlassSlideToConfirm</li>
+          <li>Share: GlassButtonGroup</li>
+          <li>Travel: GlassTabs, GlassLens</li>
+          <li>Stretch: GlassSelect</li>
+          <li>Open: GlassDropdownMenu</li>
+          <li>Unfold: GlassPopover</li>
+          <li>Grow: GlassMenu</li>
+          <li>Find: GlassSearch</li>
+          <li>Type: GlassInput</li>
+          <li>Slide: RangeSlider</li>
+          <li>Flip: Switch</li>
+          <li>Tick: Checkbox</li>
+          <li>Spin: GlassDateReel</li>
+          <li>Hold: GlassCard</li>
+          <li>Flow: GlassBadge</li>
+          <li>Rise: GlassDialog</li>
+          <li>Expand: GlassAccordion</li>
+          <li>Arrive: GlassToaster</li>
+          <li>Turn: sweepPage</li>
+        </ul>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
