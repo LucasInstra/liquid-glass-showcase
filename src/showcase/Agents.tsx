@@ -7,7 +7,7 @@ import {
   agentGuideMarkdown,
   agentLayoutRules,
   agentRules,
-  agentWhyVerbatim,
+  agentWhyClone,
   componentMarkdown,
 } from './agent/reference'
 import { IconCheck, IconCopy, IconDownload, IconExternal, IconSearch } from './icons'
@@ -201,7 +201,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
     <div id="agent-reference" data-agent-reference="liquid-glass" className="pb-24">
       <ViewHeader
         title="Agent reference"
-        description={`Context for coding agents: when to use each component, the import, all ${totalProps} props and the rules for customising without touching the kit. JSON and Markdown are embedded in this page.`}
+        description={`Context for coding agents: when to use each component, the import, all ${totalProps} props and the rules for customising it, including when to clone the kit. JSON and Markdown are embedded in this page.`}
         actions={
           <div className="flex flex-wrap gap-2">
             <ActionButton
@@ -522,9 +522,9 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
 
       <div className="mt-10 grid items-start gap-8 border-t border-white/[0.07] pt-6 lg:grid-cols-3">
         <section>
-          <h2 className="text-[13.5px] font-semibold text-white/80">Why not edit the kit</h2>
+          <h2 className="text-[13.5px] font-semibold text-white/80">Why clone before editing</h2>
           <div className="mt-3 space-y-3">
-            {agentWhyVerbatim.map((rule) => (
+            {agentWhyClone.map((rule) => (
               <div key={rule.title}>
                 <p className="text-[12.5px] font-medium text-white/75">{rule.title}</p>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-white/50">{rule.body}</p>

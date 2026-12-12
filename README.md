@@ -1,8 +1,9 @@
 # Liquid Glass showcase
 
 Every component from the official Liquid Glass registry on one page, with a live
-demo of each one. The kit is installed verbatim in `src/components/liquid-glass`;
-do not edit those files.
+demo of each one. The kit is installed in `src/components/liquid-glass` as the
+reference; agents may change it, but only in a clone. Copy the kit to a path such
+as `src/components/liquid-glass-local` before editing.
 
 Each component section has a full-width default baseline followed by four custom
 examples in a 2x2 grid. The whole page has 88 custom cards, 67 of them with a reset.
@@ -93,5 +94,6 @@ Machine-readable context is also available without the UI:
 - The Code view explains every kit file with **What it is** and **What it's for**;
   the same map is embedded as `#liquid-glass-code-map`.
 
-The kit in `src/components/liquid-glass` stays verbatim. Customize with documented props,
-`className`, `material`, `tint` and the `--glass-tint` CSS variable.
+The kit in `src/components/liquid-glass` is the installed reference. To change it, clone
+the folder to a path such as `src/components/liquid-glass-local` and edit the clone.
+Prefer documented props, `className`, `material`, `tint` and the `--glass-tint` CSS variable.

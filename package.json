@@ -31,7 +31,7 @@
     "vite": "^8.4.0",
     "vite-plugin-singlefile": "^2.3.4"
   },
-  "description": "Every component from the official Liquid Glass registry on one page, with a live demo of each one. The kit is installed verbatim in `src/components/liquid-glass`; do not edit those files.",
+  "description": "Every component from the official Liquid Glass registry on one page, with a live demo of each one. The kit is installed in `src/components/liquid-glass`; clone it before editing and keep the installed copy as the reference.",
   "main": "index.js",
   "keywords": [],
   "author": "",

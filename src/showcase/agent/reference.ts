@@ -2,12 +2,12 @@ import { agentCatalog, type AgentComponent } from './catalog'
 
 export const agentRules = [
   {
-    title: 'Install, never re-implement',
-    body: 'Use these installed components, or the shadcn command for the item. Do not write another shader, port the engine, or “simplify” the glass.',
+    title: 'Install, then clone to change',
+    body: 'Use these installed components, or the shadcn command for the item. To change the kit itself, copy it to your own path first.',
   },
   {
-    title: 'Do not edit the kit',
-    body: 'Files under src/components/liquid-glass stay verbatim. Customise through documented props, className and the --glass-tint CSS variable.',
+    title: 'Keep the installed kit as reference',
+    body: 'Do not edit src/components/liquid-glass in place. Clone it, for example to src/components/liquid-glass-local, point the imports at the clone, and edit there.',
   },
   {
     title: 'Copy how it is called',
@@ -28,18 +28,18 @@ export const agentCustomization = [
   'No custom fallback, dark-mode branch or reduced-motion guard: the kit already handles all three.',
 ] as const
 
-export const agentWhyVerbatim = [
+export const agentWhyClone = [
   {
     title: 'The look is numeric',
     body: 'The glass is a live WebGL2 simulation. Its shape, light and motion come from exact constants; moving one locally changes how the rest read together.',
   },
   {
-    title: 'Edits fork the kit',
-    body: 'These files are installed source, not an imported package. A local edit silently forks them from upstream and makes the next update a manual merge.',
+    title: 'A clone keeps the fork explicit',
+    body: 'The installed copy stays clean for diffs and upgrades. The clone is yours to change, and you can always compare it with the reference.',
   },
   {
     title: 'The API is the surface',
-    body: 'Material, size, tint, className and composition are already exposed. Put new behavior around the glass, not inside the engine that draws it.',
+    body: 'Material, size, tint, className and composition are already exposed. Try the props first; clone only when the API cannot express the change.',
   },
 ] as const
 
@@ -122,15 +122,15 @@ Source: ${component.docs}`
 
 export const agentGuideMarkdown = `# Liquid Glass UI — agent reference
 
-Liquid Glass UI is a React 19 + Tailwind CSS v4 component kit whose glass is drawn in WebGL2. Each component does one thing, named by a verb, and the glass files are installed verbatim.
+Liquid Glass UI is a React 19 + Tailwind CSS v4 component kit whose glass is drawn in WebGL2. Each component does one thing, named by a verb. Agents may change the kit, but only in a clone: the installed files stay as the reference.
 
 ## Hard rules
 
 ${agentRules.map((rule, index) => `${index + 1}. **${rule.title}.** ${rule.body}`).join('\n')}
 
-## Why the kit stays verbatim
+## Why clone before editing
 
-${agentWhyVerbatim.map((rule) => `- **${rule.title}.** ${rule.body}`).join('\n')}
+${agentWhyClone.map((rule) => `- **${rule.title}.** ${rule.body}`).join('\n')}
 
 ## How to customise
 

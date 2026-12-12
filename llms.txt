@@ -1,6 +1,6 @@
 # Liquid Glass UI
 
-> A React 19 + Tailwind CSS v4 component kit whose glass is drawn in WebGL2. 22 components, one verb each, installed as real source files.
+> A React 19 + Tailwind CSS v4 component kit whose glass is drawn in WebGL2. 22 components, one verb each, installed as real source files. Agents may change the kit, but only in a clone; the installed copy stays as the reference.
 
 - Full agent reference: [llms-full.txt](llms-full.txt)
 - Interactive showcase: [liquid-glass.html](liquid-glass.html)
@@ -9,8 +9,8 @@
 
 ## Hard rules for agents
 
-1. Install, never re-implement. Use the installed components or the shadcn command; do not write another shader or port the engine.
-2. Do not edit `src/components/liquid-glass/`. Customize only through documented props, `className` and `--glass-tint`.
+1. Install, then clone to change. Use the installed components or the shadcn command; to edit the kit, copy it to your own path first.
+2. Keep the installed kit as reference. Do not edit `src/components/liquid-glass/` in place; clone it (for example `src/components/liquid-glass-local`) and edit the clone.
 3. Copy how the component is called. Keep the imports; demo copy and links are placeholders.
 4. React 19, Tailwind CSS v4 and an `@/` alias to `src`. Keep the exact UI SDK versions the install adds.
 
