@@ -38,6 +38,11 @@ export const codeGuides: Record<string, CodeGuide> = {
     what: 'The travelling glass lens used by tabs and segmented controls, designed to sit on top of your own radio group or tab list.',
     use: 'Use it when you already own the tab markup and only need the sliding glass highlight.',
   },
+  'glass-counter.tsx': {
+    kind: 'primitive',
+    what: 'A spinning drum counter whose digits roll up or down to the new value and land with a small bounce.',
+    use: 'Used by RangeSlider for its live value readout and by GlassTabs examples; under reduced motion the number simply changes.',
+  },
   'glass-gather.ts': {
     kind: 'engine',
     what: 'The page-lean and ripple effect used when something arrives, such as a toast.',

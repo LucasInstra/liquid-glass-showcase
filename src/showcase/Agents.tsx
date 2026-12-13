@@ -10,36 +10,13 @@ import {
   agentWhyClone,
   componentMarkdown,
 } from './agent/reference'
-import { IconCheck, IconCopy, IconDownload, IconExternal, IconSearch } from './icons'
-import { ImportLine, ViewHeader } from './ui'
+import { copyText } from './clipboard'
+import { IconCheck, IconCode, IconCopy, IconDownload, IconExternal, IconSearch } from './icons'
+import { ChromeButton, ImportLine, ViewHeader } from './ui'
 
 const groupOrder = ['Actions', 'Navigation', 'Form', 'Surfaces', 'Motion'] as const
 
 const totalProps = agentCatalog.reduce((count, component) => count + component.props.length, 0)
-
-function copyText(text: string, done: () => void) {
-  const finish = () => done()
-  const fallback = () => {
-    const area = document.createElement('textarea')
-    area.value = text
-    area.style.position = 'fixed'
-    area.style.opacity = '0'
-    document.body.appendChild(area)
-    area.select()
-    document.execCommand('copy')
-    area.remove()
-  }
-
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(text).then(finish).catch(() => {
-      fallback()
-      finish()
-    })
-  } else {
-    fallback()
-    finish()
-  }
-}
 
 function downloadText(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }))
@@ -64,18 +41,9 @@ function ActionButton({
   tone?: 'quiet' | 'solid'
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex h-9 items-center gap-1.5 rounded-[9px] border px-3 text-[12.5px] font-medium transition-colors ${
-        tone === 'solid'
-          ? 'border-transparent bg-white text-[#06080d] hover:bg-white/90'
-          : 'border-white/[0.09] bg-white/[0.025] text-white/65 hover:border-white/[0.16] hover:bg-white/[0.05] hover:text-white'
-      }`}
-    >
-      {icon}
+    <ChromeButton tone={tone === 'solid' ? 'solid' : 'quiet'} icon={icon} onClick={onClick}>
       {children}
-    </button>
+    </ChromeButton>
   )
 }
 
@@ -91,7 +59,7 @@ function CodeBlock({
   onCopy: () => void
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#06080d]">
+    <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#0b0b0b]">
       <div className="flex items-center gap-3 border-b border-white/[0.07] px-3.5 py-2">
         <span className="text-[12px] text-white/40">{lang}</span>
         <button
@@ -132,7 +100,7 @@ function PropTable({ component }: { component: AgentComponent }) {
             {component.props.map((prop) => (
               <tr key={prop.name} className="border-b border-white/[0.05] last:border-b-0">
                 <td className="px-3.5 py-3 align-top">
-                  <code className="font-mono text-[12px] text-sky-100/85">{prop.name}</code>
+                  <code className="font-mono text-[12px] text-blue-200/85">{prop.name}</code>
                 </td>
                 <td className="max-w-[250px] px-3.5 py-3 align-top">
                   <code className="font-mono text-[11.5px] break-words text-violet-200/75">
@@ -156,11 +124,27 @@ function PropTable({ component }: { component: AgentComponent }) {
   )
 }
 
-export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
+export function Agents({
+  onOpenDemo,
+  onOpenCode,
+  selectedId: controlledId,
+  onSelectId,
+}: {
+  onOpenDemo: (id: string) => void
+  onOpenCode?: (id: string) => void
+  selectedId?: string
+  onSelectId?: (id: string) => void
+}) {
   const [query, setQuery] = useState('')
-  const [selectedId, setSelectedId] = useState('button')
+  const [internalId, setInternalId] = useState('button')
   const [mode, setMode] = useState<'reference' | 'markdown'>('reference')
   const [copied, setCopied] = useState('')
+
+  const selectedId = controlledId ?? internalId
+  const setSelectedId = (id: string) => {
+    setInternalId(id)
+    onSelectId?.(id)
+  }
 
   const selected = agentCatalog.find((component) => component.id === selectedId) ?? agentCatalog[0]
   const selectedMarkdown = useMemo(() => componentMarkdown(selected), [selected])
@@ -195,13 +179,17 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
     window.setTimeout(() => setCopied((current) => (current === key ? '' : current)), 1400)
   }
 
-  const copy = (text: string, key: string) => copyText(text, () => mark(key))
+  const copy = (text: string, key: string) => {
+    void copyText(text).then((ok) => {
+      if (ok) mark(key)
+    })
+  }
 
   return (
     <div id="agent-reference" data-agent-reference="liquid-glass" className="pb-24">
       <ViewHeader
-        title="Agent reference"
-        description={`Context for coding agents: when to use each component, the import, all ${totalProps} props and the rules for customising it, including when to clone the kit. JSON and Markdown are embedded in this page.`}
+        title="Context for your agent"
+        description={`When to use each component, the import, all ${totalProps} props and the rules for customising it. JSON and Markdown are embedded in this page.`}
         actions={
           <div className="flex flex-wrap gap-2">
             <ActionButton
@@ -237,7 +225,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
         <ol className="hidden gap-x-8 gap-y-5 sm:grid sm:grid-cols-2 xl:grid-cols-4">
           {agentRules.map((rule, index) => (
             <li key={rule.title} className="flex gap-3">
-              <span className="pt-px text-[13px] font-semibold text-sky-300/80 tabular-nums">
+              <span className="pt-px text-[13px] font-semibold text-blue-400/80 tabular-nums">
                 {index + 1}
               </span>
               <div>
@@ -273,7 +261,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
               setSelectedId(event.target.value)
               setMode('reference')
             }}
-            className="mt-1.5 h-10 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] px-3 text-[13px] text-white/85 outline-none focus:border-sky-300/40"
+            className="mt-1.5 h-10 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] px-3 text-[13px] text-white/85 outline-none focus:border-blue-400/40"
           >
             {groupOrder.map((group) => (
               <optgroup key={group} label={group}>
@@ -300,7 +288,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search components"
-                className="h-9 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] pr-3 pl-8 text-[13px] text-white/85 outline-none transition-colors placeholder:text-white/35 focus:border-sky-300/40 focus:bg-white/[0.05]"
+                className="h-9 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] pr-3 pl-8 text-[13px] text-white/85 outline-none transition-colors placeholder:text-white/35 focus:border-blue-400/40 focus:bg-white/[0.05]"
               />
             </label>
 
@@ -324,7 +312,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
                           }}
                           className={`flex h-8 w-full items-center gap-2 rounded-[8px] px-2.5 text-left text-[13.5px] transition-colors ${
                             active
-                              ? 'bg-sky-300/[0.1] font-medium text-sky-100'
+                              ? 'bg-white/[0.07] font-medium text-white'
                               : 'text-white/60 hover:bg-white/[0.04] hover:text-white'
                           }`}
                         >
@@ -375,6 +363,14 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
                 >
                   {copied === 'component' ? 'Copied' : 'Copy context'}
                 </ActionButton>
+                {onOpenCode && (
+                  <ActionButton
+                    icon={<IconCode className="size-3.5" />}
+                    onClick={() => onOpenCode(selected.id)}
+                  >
+                    View source
+                  </ActionButton>
+                )}
                 <ActionButton
                   icon={<IconExternal className="size-3.5" />}
                   onClick={() => onOpenDemo(selected.id)}
@@ -475,7 +471,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
                 <ul className="mt-2.5 grid gap-2 md:grid-cols-2">
                   {agentCustomization.map((item) => (
                     <li key={item} className="flex gap-2 text-[12.5px] leading-relaxed text-white/60">
-                      <span aria-hidden className="mt-[7px] size-1 shrink-0 rounded-full bg-sky-300/60" />
+                      <span aria-hidden className="mt-[7px] size-1 shrink-0 rounded-full bg-blue-400/60" />
                       {item}
                     </li>
                   ))}
@@ -538,7 +534,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
           <ul className="mt-3 space-y-2">
             {agentLayoutRules.map((rule) => (
               <li key={rule} className="flex gap-2 text-[12.5px] leading-relaxed text-white/55">
-                <span aria-hidden className="mt-[7px] size-1 shrink-0 rounded-full bg-sky-300/60" />
+                <span aria-hidden className="mt-[7px] size-1 shrink-0 rounded-full bg-blue-400/60" />
                 {rule}
               </li>
             ))}
@@ -551,7 +547,7 @@ export function Agents({ onOpenDemo }: { onOpenDemo: (id: string) => void }) {
             {agentDecisionRules.map(([need, use]) => (
               <div key={need} className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
                 <dt className="text-[12.5px] leading-relaxed text-white/55">{need}</dt>
-                <dd className="shrink-0 font-mono text-[11px] text-sky-100/80">{use}</dd>
+                <dd className="shrink-0 font-mono text-[11px] text-blue-200/80">{use}</dd>
               </div>
             ))}
           </dl>

@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Highlight, type PrismTheme } from 'prism-react-renderer'
 
+import { copyText } from './clipboard'
 import { codeGuides, type CodeGuide, type CodeGuideKind } from './codeGuides'
-import { IconCheck, IconCopy, IconSearch } from './icons'
+import { componentIdByFile } from './componentFiles'
+import { IconAgent, IconCheck, IconClose, IconCopy, IconExternal, IconSearch } from './icons'
 import { ViewHeader } from './ui'
 
 const rawSources = import.meta.glob('/src/components/liquid-glass/**/*.{ts,tsx}', {
@@ -84,10 +86,30 @@ const theme: PrismTheme = {
   ],
 }
 
-export function CodeExplorer() {
+export function CodeExplorer({
+  selectedFile,
+  onSelectFile,
+  onOpenDemo,
+  onOpenAgent,
+}: {
+  selectedFile?: string
+  onSelectFile?: (rel: string) => void
+  onOpenDemo?: (id: string) => void
+  onOpenAgent?: (id: string) => void
+} = {}) {
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState('index.ts')
+  const [internalSelected, setInternalSelected] = useState('index.ts')
   const [copied, setCopied] = useState(false)
+  const [findQuery, setFindQuery] = useState('')
+  const [matchIndex, setMatchIndex] = useState(0)
+  const [wrapLines, setWrapLines] = useState(false)
+  const codeScrollRef = useRef<HTMLDivElement>(null)
+
+  const selected = selectedFile ?? internalSelected
+  const setSelected = (rel: string) => {
+    setInternalSelected(rel)
+    onSelectFile?.(rel)
+  }
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase()
@@ -108,35 +130,57 @@ export function CodeExplorer() {
   const size = (file.code.length / 1024).toFixed(1)
   const guide = file.guide
   const kind = guide?.kind ?? 'engine'
+  const componentId = componentIdByFile[file.rel]
 
-  const copy = () => {
-    const done = () => {
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1400)
+  const matchingLines = useMemo(() => {
+    const term = findQuery.trim().toLowerCase()
+    if (!term) return []
+    const hits: number[] = []
+    const sourceLines = file.code.split('\n')
+    for (let i = 0; i < sourceLines.length; i++) {
+      if (sourceLines[i].toLowerCase().includes(term)) hits.push(i)
     }
-    const fallback = () => {
-      const area = document.createElement('textarea')
-      area.value = file.code
-      area.style.position = 'fixed'
-      area.style.opacity = '0'
-      document.body.appendChild(area)
-      area.select()
-      document.execCommand('copy')
-      area.remove()
-    }
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(file.code).then(done).catch(() => (fallback(), done()))
-    } else {
-      fallback()
-      done()
-    }
+    return hits
+  }, [file.code, findQuery])
+
+  const matchingLineSet = useMemo(() => new Set(matchingLines), [matchingLines])
+  const activeMatchLine =
+    matchingLines.length > 0 ? matchingLines[matchIndex % matchingLines.length] : -1
+
+  useEffect(() => {
+    setFindQuery('')
+    setMatchIndex(0)
+  }, [file.rel])
+
+  useEffect(() => {
+    setMatchIndex(0)
+  }, [findQuery])
+
+  useEffect(() => {
+    if (activeMatchLine < 0) return
+    const node = codeScrollRef.current?.querySelector<HTMLElement>(
+      `[data-line-index="${activeMatchLine}"]`,
+    )
+    node?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [activeMatchLine, matchIndex])
+
+  const stepMatch = (delta: number) => {
+    if (matchingLines.length === 0) return
+    setMatchIndex((current) => (current + delta + matchingLines.length) % matchingLines.length)
+  }
+
+  const copy = async () => {
+    const ok = await copyText(file.code)
+    if (!ok) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1400)
   }
 
   return (
     <div className="pb-24">
       <ViewHeader
-        title="Code"
-        description={`All ${files.length} files of the kit, ${totalLines.toLocaleString('en-US')} lines, exactly as they ship. Pick a file or search by name or purpose.`}
+        title="Every file, as it ships"
+        description={`${files.length} files, ${totalLines.toLocaleString('en-US')} lines. Pick one or search by name or purpose.`}
       />
 
       <div className="mb-5 lg:hidden">
@@ -145,7 +189,7 @@ export function CodeExplorer() {
           <select
             value={file.rel}
             onChange={(event) => setSelected(event.target.value)}
-            className="mt-1.5 h-10 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] px-3 text-[13px] text-white/85 outline-none focus:border-sky-300/40"
+            className="mt-1.5 h-10 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] px-3 text-[13px] text-white/85 outline-none focus:border-blue-400/40"
           >
             {groups.map((group) => (
               <optgroup key={group.name} label={group.name}>
@@ -170,7 +214,7 @@ export function CodeExplorer() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search files or purpose"
-                className="h-9 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] pr-3 pl-8 text-[13px] text-white/90 outline-none transition-colors placeholder:text-white/35 focus:border-sky-300/40 focus:bg-white/[0.05]"
+                className="h-9 w-full rounded-[9px] border border-white/[0.08] bg-white/[0.03] pr-3 pl-8 text-[13px] text-white/90 outline-none transition-colors placeholder:text-white/35 focus:border-blue-400/40 focus:bg-white/[0.05]"
               />
             </label>
 
@@ -192,7 +236,7 @@ export function CodeExplorer() {
                           onClick={() => setSelected(entry.rel)}
                           className={`flex h-8 w-full items-center rounded-[8px] px-2.5 text-left text-[13.5px] transition-colors ${
                             active
-                              ? 'bg-sky-300/[0.1] font-medium text-sky-100'
+                              ? 'bg-white/[0.07] font-medium text-white'
                               : 'text-white/60 hover:bg-white/[0.04] hover:text-white'
                           }`}
                         >
@@ -218,10 +262,30 @@ export function CodeExplorer() {
                 src/components/liquid-glass/{file.rel}
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="hidden text-[12.5px] text-white/40 sm:inline">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="hidden pr-1 text-[12.5px] text-white/40 sm:inline">
                 {lines.toLocaleString('en-US')} lines · {size} kB
               </span>
+              {componentId && onOpenDemo && (
+                <button
+                  type="button"
+                  onClick={() => onOpenDemo(componentId)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-white/[0.08] px-2.5 text-[12px] font-medium text-white/60 transition-colors hover:border-white/[0.16] hover:text-white"
+                >
+                  <IconExternal className="size-3.5" />
+                  Open demo
+                </button>
+              )}
+              {componentId && onOpenAgent && (
+                <button
+                  type="button"
+                  onClick={() => onOpenAgent(componentId)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-white/[0.08] px-2.5 text-[12px] font-medium text-white/60 transition-colors hover:border-white/[0.16] hover:text-white"
+                >
+                  <IconAgent className="size-3.5" />
+                  Docs
+                </button>
+              )}
               <button
                 type="button"
                 onClick={copy}
@@ -240,7 +304,7 @@ export function CodeExplorer() {
           {guide && (
             <div className="border-b border-white/[0.07] py-4">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="text-[12.5px] font-medium text-sky-200/80">
+                <span className="text-[12.5px] font-medium text-blue-300/80">
                   {kindLabels[kind]}
                 </span>
                 <span className="truncate font-mono text-[11.5px] text-white/30">
@@ -269,28 +333,112 @@ export function CodeExplorer() {
 
           <div
             key={file.rel}
-            className="code-enter mt-4 overflow-hidden rounded-xl border border-white/[0.07] bg-[#06080d]"
+            className="code-enter mt-4 overflow-hidden rounded-xl border border-white/[0.07] bg-[#0b0b0b]"
           >
-            <div className="max-h-[calc(100dvh-19rem)] min-h-[420px] overflow-auto">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.015] px-3 py-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="relative min-w-0 flex-1 sm:max-w-xs">
+                  <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-white/30" />
+                  <input
+                    value={findQuery}
+                    onChange={(event) => setFindQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        stepMatch(event.shiftKey ? -1 : 1)
+                      }
+                    }}
+                    placeholder="Find in file"
+                    aria-label="Find in file"
+                    className="h-7 w-full rounded-[7px] border border-white/[0.08] bg-white/[0.03] pr-7 pl-8 text-[12px] text-white/85 outline-none placeholder:text-white/35 focus:border-blue-400/40"
+                  />
+                  {findQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setFindQuery('')}
+                      aria-label="Clear search in file"
+                      className="absolute top-1/2 right-1 grid size-5 -translate-y-1/2 place-items-center rounded text-white/40 hover:text-white"
+                    >
+                      <IconClose className="size-3" />
+                    </button>
+                  )}
+                </div>
+                {findQuery.trim() && (
+                  <div className="flex items-center gap-1 text-[11.5px] tabular-nums text-white/45">
+                    <span>
+                      {matchingLines.length === 0
+                        ? '0 matches'
+                        : `${(matchIndex % matchingLines.length) + 1} / ${matchingLines.length}`}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={matchingLines.length === 0}
+                      onClick={() => stepMatch(-1)}
+                      aria-label="Previous match"
+                      className="h-6 rounded border border-white/[0.08] px-1.5 text-white/60 transition-colors hover:border-white/[0.16] hover:text-white disabled:opacity-30"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      disabled={matchingLines.length === 0}
+                      onClick={() => stepMatch(1)}
+                      aria-label="Next match"
+                      className="h-6 rounded border border-white/[0.08] px-1.5 text-white/60 transition-colors hover:border-white/[0.16] hover:text-white disabled:opacity-30"
+                    >
+                      ↓
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                aria-pressed={wrapLines}
+                onClick={() => setWrapLines((wrap) => !wrap)}
+                className={`h-7 rounded-[7px] border px-2.5 text-[11.5px] font-medium transition-colors ${
+                  wrapLines
+                    ? 'border-white/[0.2] bg-white/[0.08] text-white'
+                    : 'border-white/[0.08] text-white/50 hover:border-white/[0.16] hover:text-white'
+                }`}
+              >
+                Wrap
+              </button>
+            </div>
+
+            <div ref={codeScrollRef} className="max-h-[calc(100dvh-21rem)] min-h-[420px] overflow-auto">
               <Highlight theme={theme} code={file.code} language={language}>
                 {({ tokens, getLineProps, getTokenProps }) => (
-                  <pre className="w-max min-w-full py-4 font-mono text-[13px] leading-[1.7]">
-                    {tokens.map((line, index) => (
-                      <div
-                        key={index}
-                        {...getLineProps({ line })}
-                        className="group flex min-w-full pr-6 hover:bg-white/[0.04]"
-                      >
-                        <span className="w-12 shrink-0 pr-4 text-right text-white/35 tabular-nums select-none">
-                          {index + 1}
-                        </span>
-                        <span className="whitespace-pre">
-                          {line.map((token, tokenIndex) => (
-                            <span key={tokenIndex} {...getTokenProps({ token })} />
-                          ))}
-                        </span>
-                      </div>
-                    ))}
+                  <pre
+                    className={`${wrapLines ? 'w-full' : 'w-max min-w-full'} py-4 font-mono text-[13px] leading-[1.7]`}
+                  >
+                    {tokens.map((line, index) => {
+                      const isMatch = matchingLineSet.has(index)
+                      const isActiveMatch = index === activeMatchLine
+                      return (
+                        <div
+                          key={index}
+                          data-line-index={index}
+                          {...getLineProps({ line })}
+                          className={`group flex min-w-full pr-6 ${
+                            isActiveMatch
+                              ? 'bg-blue-400/[0.18]'
+                              : isMatch
+                                ? 'bg-blue-400/[0.08]'
+                                : 'hover:bg-white/[0.04]'
+                          }`}
+                        >
+                          <span className="w-12 shrink-0 pr-4 text-right text-white/35 tabular-nums select-none">
+                            {index + 1}
+                          </span>
+                          <span className={wrapLines ? 'min-w-0 flex-1 whitespace-pre-wrap break-all' : 'whitespace-pre'}>
+                            {line.map((token, tokenIndex) => (
+                              <span key={tokenIndex} {...getTokenProps({ token })} />
+                            ))}
+                          </span>
+                        </div>
+                      )
+                    })}
                   </pre>
                 )}
               </Highlight>

@@ -36,6 +36,15 @@ export function BrandMark({ className = 'size-[18px]' }: { className?: string })
   )
 }
 
+export function IconHome(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 10.5 12 4l8 6.5" />
+      <path d="M6.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5V9.5" />
+    </Svg>
+  )
+}
+
 export function IconGrid(props: IconProps) {
   return (
     <Svg {...props}>

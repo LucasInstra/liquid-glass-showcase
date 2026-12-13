@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { IconAgent, IconCode, IconGrid, IconLab, IconSearch } from './icons'
+import { IconAgent, IconCode, IconGrid, IconHome, IconLab, IconSearch } from './icons'
 
 export type PaletteEntry = {
   id: string
@@ -9,9 +9,12 @@ export type PaletteEntry = {
   kind: 'view' | 'component'
   group: string
   index?: string
+  keywords?: string
+  hint?: string
 }
 
 const viewGlyphs: Record<string, ReactNode> = {
+  home: <IconHome className="size-3.5" />,
   showcase: <IconGrid className="size-3.5" />,
   code: <IconCode className="size-3.5" />,
   agents: <IconAgent className="size-3.5" />,
@@ -37,7 +40,9 @@ export function CommandPalette({
   const sections = useMemo(() => {
     const term = query.trim().toLowerCase()
     const filtered = term
-      ? entries.filter((entry) => `${entry.label} ${entry.group}`.toLowerCase().includes(term))
+      ? entries.filter((entry) =>
+          `${entry.label} ${entry.group} ${entry.keywords ?? ''}`.toLowerCase().includes(term),
+        )
       : entries
     const map = new Map<string, PaletteEntry[]>()
     for (const entry of filtered) {
@@ -98,13 +103,13 @@ export function CommandPalette({
       <div
         aria-hidden
         onClick={onClose}
-        className="palette-fade fixed inset-0 bg-[#03050a]/72 backdrop-blur-[7px]"
+        className="palette-fade fixed inset-0 bg-[#000000]/72 backdrop-blur-[7px]"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Search the reference"
-        className="palette-panel relative mx-auto w-full max-w-[600px] overflow-hidden rounded-[16px] border border-white/[0.12] bg-[#080b12]/[0.97] shadow-[0_40px_120px_-24px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.07)]"
+        className="palette-panel relative mx-auto w-full max-w-[600px] overflow-hidden rounded-[16px] border border-white/[0.12] bg-[#111111]/[0.97] shadow-[0_40px_120px_-24px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.07)]"
       >
         <div className="flex h-14 items-center gap-3 border-b border-white/[0.08] px-4">
           <IconSearch className="size-4 shrink-0 text-white/45" />
@@ -157,7 +162,8 @@ export function CommandPalette({
               </p>
               {section.items.map((entry) => {
                 position += 1
-                const isActive = position === cursor
+                const itemPosition = position
+                const isActive = itemPosition === cursor
                 return (
                   <button
                     key={`${entry.kind}-${entry.id}`}
@@ -167,6 +173,7 @@ export function CommandPalette({
                     aria-selected={isActive}
                     data-active={isActive}
                     tabIndex={-1}
+                    onMouseEnter={() => setActive(itemPosition)}
                     onClick={() => choose(entry)}
                     className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition-colors duration-100 ${
                       isActive ? 'bg-white/[0.07]' : 'hover:bg-white/[0.035]'
@@ -176,7 +183,7 @@ export function CommandPalette({
                     {entry.kind === 'view' && (
                       <span
                         className={`grid size-6 shrink-0 place-items-center transition-colors ${
-                          isActive ? 'text-sky-200' : 'text-white/40'
+                          isActive ? 'text-blue-300' : 'text-white/40'
                         }`}
                       >
                         {viewGlyphs[entry.id]}
@@ -189,11 +196,15 @@ export function CommandPalette({
                     >
                       {entry.label}
                     </span>
-                    {isActive && (
+                    {isActive ? (
                       <span aria-hidden className="ml-auto shrink-0 text-[12px] text-white/35">
                         Enter
                       </span>
-                    )}
+                    ) : entry.hint ? (
+                      <span aria-hidden className="ml-auto shrink-0 text-[11.5px] text-white/30">
+                        {entry.hint}
+                      </span>
+                    ) : null}
                   </button>
                 )
               })}

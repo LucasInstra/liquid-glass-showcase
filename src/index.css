@@ -11,17 +11,17 @@
 }
 
 :root {
-  --lg-bg: #05070b;
-  --lg-surface: #0a0d14;
-  --lg-surface-raised: #0f131b;
+  --lg-bg: #0a0a0a;
+  --lg-surface: #111111;
+  --lg-surface-raised: #161616;
   --lg-border: rgba(255, 255, 255, 0.08);
   --lg-border-strong: rgba(255, 255, 255, 0.13);
   --lg-border-soft: rgba(255, 255, 255, 0.05);
-  --lg-text: #f2f5fa;
-  --lg-text-secondary: #a8b3c4;
-  --lg-text-tertiary: #6f7b8f;
-  --lg-accent: #7dd3fc;
-  --lg-accent-strong: #38bdf8;
+  --lg-text: #f5f5f5;
+  --lg-text-secondary: #a3a3a3;
+  --lg-text-tertiary: #737373;
+  --lg-accent: #60a5fa;
+  --lg-accent-strong: #3b82f6;
   --lg-violet: #c4b5fd;
   --lg-success: #6ee7b7;
   --lg-warning: #fcd34d;
@@ -42,7 +42,7 @@ body {
 }
 
 .chrome-bar {
-  background-color: rgba(5, 7, 11, 0.82);
+  background-color: rgba(10, 10, 10, 0.8);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
 }
@@ -80,13 +80,13 @@ body {
 
 
 ::selection {
-  background: rgba(56, 189, 248, 0.35);
+  background: rgba(59, 130, 246, 0.4);
   color: #fff;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(210, 225, 255, 0.18) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -96,7 +96,7 @@ body {
 
 *::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(210, 225, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 *::-webkit-scrollbar-track {
@@ -291,6 +291,87 @@ html.lg-layout-all .content-section {
   }
 }
 
+@keyframes lab-backdrop-drift {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1.06) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.12) rotate(6deg);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1.06) rotate(0deg);
+  }
+}
+
+.lab-backdrop-motion {
+  animation: lab-backdrop-drift 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Home: tilted wall of mock tiles that bleeds off the right edge. */
+.hero-wall {
+  position: absolute;
+  overflow: hidden;
+  perspective: 2400px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22%),
+    linear-gradient(to bottom, #000 60%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 22%),
+    linear-gradient(to bottom, #000 60%, transparent 96%);
+  mask-composite: intersect;
+}
+
+.hero-wall-plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  opacity: 0.55;
+  transform: translate(-42%, -50%) rotateX(48deg) rotateZ(-28deg);
+  transform-origin: center;
+}
+
+/* Static picture of a glass surface, for the decorative wall only. */
+.lg-mock {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.26),
+    rgba(255, 255, 255, 0.07) 55%,
+    rgba(255, 255, 255, 0.12)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 10px 24px -10px rgba(0, 0, 0, 0.75);
+}
+
+.lg-mock-dark {
+  background: linear-gradient(180deg, rgba(40, 40, 40, 0.72), rgba(12, 12, 12, 0.6));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 30px -12px rgba(0, 0, 0, 0.85);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Home: logo strip marquee with faded edges. */
+.stack-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.card-row-marquee {
+  animation: card-row-left 40s linear infinite;
+}
+
+.stack-marquee:hover .card-row-marquee {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class*='card-row'] {
     animation: none !important;
@@ -301,7 +382,8 @@ html.lg-layout-all .content-section {
   .code-enter,
   .tab-enter,
   .palette-fade,
-  .palette-panel {
+  .palette-panel,
+  .lab-backdrop-motion {
     animation: none !important;
   }
 }
