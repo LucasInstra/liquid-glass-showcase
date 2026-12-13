@@ -61,7 +61,7 @@ const Pill = ({ children, className = '' }: { children: ReactNode; className?: s
 function ButtonTile() {
   return (
     <Tile name="GlassButton" backdrop="ocean" className="flex-row">
-      <Pill className="bg-blue-600/70">Deploy</Pill>
+      <Pill className="bg-blue-600">Deploy</Pill>
       <Pill>Cancel</Pill>
     </Tile>
   )
@@ -88,7 +88,7 @@ function SliderTile() {
       </div>
       <div className="relative h-[8px] rounded-full bg-white/[0.12]">
         <span className="absolute inset-y-0 left-0 w-[64%] rounded-full bg-blue-500" />
-        <span className="lg-mock absolute top-1/2 left-[64%] h-[24px] w-[40px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70" />
+        <span className="lg-mock absolute top-1/2 left-[64%] h-[24px] w-[40px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90" />
       </div>
     </Tile>
   )
@@ -109,7 +109,7 @@ function SwitchTile() {
             className={`relative h-[22px] w-[42px] rounded-full ${on ? 'bg-emerald-500' : 'bg-white/[0.15]'}`}
           >
             <span
-              className={`lg-mock absolute top-1/2 h-[18px] w-[26px] -translate-y-1/2 rounded-full bg-white/80 ${
+              className={`lg-mock absolute top-1/2 h-[18px] w-[26px] -translate-y-1/2 rounded-full bg-white/90 ${
                 on ? 'right-[2px]' : 'left-[2px]'
               }`}
             />
@@ -124,7 +124,7 @@ function SlideTile() {
   return (
     <Tile name="GlassSlideToConfirm" backdrop="sunset" className="items-stretch">
       <div className="lg-mock-dark relative flex h-[42px] items-center rounded-full">
-        <span className="lg-mock absolute left-[4px] grid size-[34px] place-items-center rounded-full bg-white/80 text-[13px] text-black">
+        <span className="lg-mock absolute left-[4px] grid size-[34px] place-items-center rounded-full bg-white/90 text-[13px] text-black">
           ›
         </span>
         <span className="w-full text-center text-[11.5px] font-medium text-white/70">Slide to confirm</span>
@@ -137,7 +137,7 @@ function CardTile() {
   return (
     <Tile name="GlassCard + GlassBadge" backdrop="aurora">
       <div className="lg-mock relative w-[72%] rounded-[16px] p-3.5 text-left">
-        <span className="lg-mock absolute -top-2.5 -right-2.5 inline-flex items-center gap-1 rounded-full bg-blue-600/60 px-2 py-0.5 text-[9px] font-semibold text-white">
+        <span className="lg-mock absolute -top-2.5 -right-2.5 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-semibold text-white">
           <span className="size-1.5 rounded-full bg-white" />
           New
         </span>
@@ -210,7 +210,7 @@ function ToastTile() {
 function GroupTile() {
   return (
     <Tile name="GlassButtonGroup" backdrop="aurora">
-      <span className="lg-mock flex items-center gap-1 rounded-full bg-blue-600/60 px-2 py-1.5 text-[13px] text-white">
+      <span className="lg-mock flex items-center gap-1 rounded-full bg-blue-600 px-2 py-1.5 text-[13px] text-white">
         <span className="px-2.5">←</span>
         <span className="px-2.5">▶</span>
         <span className="px-2.5">→</span>
@@ -246,8 +246,8 @@ function ReelTile() {
 function ActionTile() {
   return (
     <Tile name="GlassActionButton" backdrop="forest" className="flex-row gap-1">
-      <Pill className="bg-emerald-600/70">Publish</Pill>
-      <span className="lg-mock grid size-9 place-items-center rounded-full bg-emerald-600/70 text-[13px] text-white">
+      <Pill className="bg-emerald-600">Publish</Pill>
+      <span className="lg-mock grid size-9 place-items-center rounded-full bg-emerald-600 text-[13px] text-white">
         →
       </span>
     </Tile>
@@ -289,7 +289,7 @@ function DialogTile() {
         <p className="mt-0.5 text-[10px] text-white/60">This cannot be undone.</p>
         <div className="mt-2.5 flex justify-end gap-1.5">
           <Pill className="h-6 px-2.5 text-[10px]">Cancel</Pill>
-          <Pill className="h-6 bg-rose-600/70 px-2.5 text-[10px]">Delete</Pill>
+          <Pill className="h-6 bg-rose-600 px-2.5 text-[10px]">Delete</Pill>
         </div>
       </div>
     </Tile>
@@ -319,7 +319,7 @@ function CheckboxTile() {
         <span key={String(label)} className="flex items-center gap-2.5 text-[11.5px] font-medium text-white/90">
           <span
             className={`lg-mock grid size-[18px] place-items-center rounded-[6px] text-[10px] ${
-              on ? 'bg-blue-600/70 text-white' : ''
+              on ? 'bg-blue-600 text-white' : ''
             }`}
           >
             {on ? '✓' : ''}
